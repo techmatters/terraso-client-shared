@@ -105,6 +105,47 @@ export const depthDependentSoilData = /* GraphQL */ `
     colorPhotoUsed
     colorPhotoSoilCondition
     colorPhotoLightingCondition
+    colorManualHue
+    colorManualValue
+    colorManualChroma
+    colorImageHue
+    colorImageValue
+    colorImageChroma
+    colorReferenceSample {
+      r
+      g
+      b
+    }
+    colorSoilSample {
+      r
+      g
+      b
+    }
+    colorReferenceRoi {
+      x
+      y
+      w
+      h
+    }
+    colorSoilRoi {
+      x
+      y
+      w
+      h
+    }
+    colorExcludedBucketsRef {
+      r
+      g
+      b
+    }
+    colorExcludedBucketsSoil {
+      r
+      g
+      b
+    }
+    colorImageJpegUploaded
+    colorImageRawUploaded
+    colorReferenceCardId
     conductivity
     conductivityTest
     conductivityUnit
