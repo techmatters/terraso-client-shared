@@ -16,7 +16,10 @@
  */
 
 import { graphql } from 'terraso-client-shared/graphqlSchema';
-import type { SoilImageUploadUrlRequestInput } from 'terraso-client-shared/graphqlSchema/graphql';
+import type {
+  SoilImageDownloadUrlRequestInput,
+  SoilImageUploadUrlRequestInput,
+} from 'terraso-client-shared/graphqlSchema/graphql';
 import * as terrasoApi from 'terraso-client-shared/terrasoApi/api';
 
 // Request a short-lived presigned S3 PUT URL for a soil image tied to a site +
@@ -55,4 +58,36 @@ export const requestSoilImageUploadUrl = async (
 
   const resp = await terrasoApi.requestGraphQL(query, { input });
   return resp.requestSoilImageUploadUrl;
+};
+
+// Request a short-lived presigned S3 GET URL for a previously uploaded soil
+// image at the (site, depth, name) slot. When no image exists there, both
+// `downloadUrl` and `expiresAt` are null (not an error) — the caller treats
+// that as "no image yet". See the backend requestSoilImageDownloadUrl mutation.
+//
+// `errors` is re-exposed as `unknown` for the same reason as the upload call
+// above: it is per-entry GenericScalar (business-rule failures such as "no
+// permission on this site") that requestGraphQL's typed return would otherwise
+// strip.
+export const requestSoilImageDownloadUrl = async (
+  input: SoilImageDownloadUrlRequestInput,
+): Promise<{
+  downloadUrl?: string | null;
+  expiresAt?: string | null;
+  errors?: unknown;
+}> => {
+  const query = graphql(`
+    mutation requestSoilImageDownloadUrl(
+      $input: SoilImageDownloadUrlRequestInput!
+    ) {
+      requestSoilImageDownloadUrl(input: $input) {
+        downloadUrl
+        expiresAt
+        errors
+      }
+    }
+  `);
+
+  const resp = await terrasoApi.requestGraphQL(query, { input });
+  return resp.requestSoilImageDownloadUrl;
 };
